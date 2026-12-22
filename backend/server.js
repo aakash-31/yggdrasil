@@ -10,6 +10,7 @@ import categoryRoutes from './routes/categories.js';
 import authRoutes from './routes/auth.js';
 import ingestRoutes from './routes/ingest.js';
 import { ingestNewsArticles } from './services/newsIngestor.js';
+import { ingestReferenceArticles } from './services/referenceIngestor.js';
 
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
@@ -127,6 +128,9 @@ const startServer = async () => {
       console.log(`Auto news ingestion enabled: running on startup and every ${intervalHours}h.`);
       // Run asynchronously after listen so health checks aren't blocked
       setImmediate(() => {
+        ingestReferenceArticles({ onlyIfEmpty: true }).catch((err) => {
+          console.error('Startup reference seed error:', err.message);
+        });
         ingestNewsArticles().catch((err) => {
           console.error('Startup news ingestion error:', err.message);
         });

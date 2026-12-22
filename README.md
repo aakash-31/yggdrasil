@@ -57,11 +57,10 @@ A ready-to-use Blueprint is included in `render.yaml` (`yggdrasil-api` Web Servi
      - On `yggdrasil-api`: `MONGO_URI`, `CORS_ORIGIN` (your `yggdrasil-web` Render URL, e.g. `https://yggdrasil-web.onrender.com`), and optional `GEMINI_API_KEY`. (`JWT_SECRET` is auto-generated.)
      - On `yggdrasil-web`: `VITE_API_BASE_URL` (your `yggdrasil-api` Render URL, e.g. `https://yggdrasil-api.onrender.com`, no trailing slash).
    - Once deployed, trigger a rebuild of `yggdrasil-web` if you updated `VITE_API_BASE_URL` after the first build.
-3. **Seed Data & Admin Account (one-time)**
-   - From `backend/` locally (pointing `.env` at Atlas) or via Render Shell:
+3. **Admin Account (one-time)**
+   - Categories, Wikipedia reference articles (when empty), and Current Affairs news all auto-populate on startup.
+   - To create an admin account, run once against Atlas:
      ```bash
-     npm run ingest:reference
-     npm run ingest:news
      ADMIN_USERNAME=admin ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=strong-password npm run seed:admin
      ```
 4. **Automatic Current Affairs Updates**
