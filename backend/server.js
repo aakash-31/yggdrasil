@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import mongoose from 'mongoose';
 import connectDB from './config/db.js';
 import articleRoutes from './routes/articles.js';
