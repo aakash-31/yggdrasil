@@ -43,29 +43,34 @@ npm run dev
 
 Vite proxies `/api` requests to `http://localhost:5001` in development.
 
-## Production Deployment (Render)
-
-A ready-to-use Blueprint is included in `render.yaml` (`yggdrasil-api` Web Service + `yggdrasil-web` Static Site).
+## Production Deployment (Render + Vercel)
 
 1. **Database (MongoDB Atlas)**
-   - Create a cluster and copy the connection string for `MONGO_URI`.
-   - Allow network access from Render (`0.0.0.0/0` on Atlas, or Render's outbound IPs).
-2. **Push to GitHub & Create Render Blueprint**
-   - Push this repository to GitHub (`.gitignore` excludes `.env`).
-   - In Render, click **New → Blueprint** and select the repo.
-   - During setup, provide:
-     - On `yggdrasil-api`: `MONGO_URI`, `CORS_ORIGIN` (your `yggdrasil-web` Render URL, e.g. `https://yggdrasil-web.onrender.com`), and optional `GEMINI_API_KEY`. (`JWT_SECRET` is auto-generated.)
-     - On `yggdrasil-web`: `VITE_API_BASE_URL` (your `yggdrasil-api` Render URL, e.g. `https://yggdrasil-api.onrender.com`, no trailing slash).
-   - Once deployed, trigger a rebuild of `yggdrasil-web` if you updated `VITE_API_BASE_URL` after the first build.
-3. **Admin Account (one-time)**
+   - Create or reuse a cluster and use `/yggdrasil` as the database name in `MONGO_URI`.
+   - Allow network access from Render (`0.0.0.0/0` on Atlas).
+2. **Backend (Render Web Service)**
+   - Root Directory: `backend`
+   - Build Command: `npm ci --omit=dev`
+   - Start Command: `npm start`
+   - Health Check Path: `/api/health`
+   - Env vars:
+     - `NODE_ENV=production`
+     - `MONGO_URI`
+     - `JWT_SECRET` (long random string)
+     - `CORS_ORIGIN` (your Vercel frontend URL, no trailing slash)
+     - Optional: `GEMINI_API_KEY` (only used by manual `/admin` ingestion)
+3. **Frontend (Vercel)**
+   - Root Directory: `frontend` (Vite, `npm run build`, and `dist` are auto-detected)
+   - Env var: `VITE_API_BASE_URL` (your Render backend URL, no trailing slash)
+   - SPA rewrites are configured in `frontend/vercel.json`.
+4. **Admin Account (one-time)**
    - Categories, Wikipedia reference articles (when empty), and Current Affairs news all auto-populate on startup.
    - To create an admin account, run once against Atlas:
      ```bash
      ADMIN_USERNAME=admin ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=strong-password npm run seed:admin
      ```
-4. **Automatic Current Affairs Updates**
-   - **Built-in (enabled by default):** `yggdrasil-api` runs `ingestNewsArticles()` on startup/wake-up and every `AUTO_INGEST_INTERVAL_HOURS` hours (default `6`). Works out of the box with zero extra setup — even on Render's free tier, waking the API refreshes news.
-   - **Free external cron (recommended if you want updates while Render sleeps):** add `MONGO_URI` as a GitHub repo Secret (*Settings → Secrets and variables → Actions*); `.github/workflows/ingest-news.yml` runs `npm run ingest:news` every 6 hours automatically.
-   - **Paid Render Cron Job:** uncomment the `yggdrasil-news-ingest` block in `render.yaml` and set `AUTO_INGEST_ENABLED=false` on `yggdrasil-api`.
+5. **Automatic Current Affairs Updates**
+   - **Built-in (enabled by default):** `server.js` runs `ingestNewsArticles()` on startup/wake-up and every `AUTO_INGEST_INTERVAL_HOURS` hours (default `6`).
+   - **Free external cron (runs even while Render sleeps):** add `MONGO_URI` as a GitHub repo Secret (*Settings → Secrets and variables → Actions*); `.github/workflows/ingest-news.yml` runs `npm run ingest:news` every 6 hours automatically.
 
-*(SPA fallback routing is also configured for Vercel via `frontend/vercel.json` and Netlify/Cloudflare Pages via `frontend/public/_redirects`.)*
+*(SPA fallback routing for Netlify/Cloudflare Pages is also included via `frontend/public/_redirects`.)*
